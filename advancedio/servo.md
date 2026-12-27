@@ -72,8 +72,6 @@ This is called a **closed-loop feedback system**—the control circuit constantl
 > **Built-in smarts!** Notice the pattern across this module: the [OLED](oled.md) has a built-in SSD1306 display controller, [addressable LEDs](addressable-leds.md) have built-in WS2812B driver chips, and servos have a built-in feedback control circuit. Each device handles the complex low-level work internally, and you communicate with it through a simple signal. In the [next lesson](vibromotor.md), we'll encounter a component that *doesn't* have built-in intelligence—and you'll appreciate the difference!
 
 
-<!-- TODO: consider adding a section on "how to choose a servo" and include things like open vs. closed, accuracy, metal gears vs. plastic, total torque and weight, etc. -->
-
 ### Standard vs. continuous rotation servos
 
 There are two types of hobby servos:
@@ -102,6 +100,37 @@ The SG90 has a standard 3-pin connector with color-coded wires: **orange/yellow*
 
 {: .note }
 > **"SG90" is a form factor, not a single manufacturer's product.** The specs above are approximate and vary between manufacturers. You may see slightly different torque, speed, or current ratings on different datasheets—this is normal.
+
+### How to choose a servo
+
+Turning a paper pointer is easy for any servo. As soon as a servo has to *lift* something, like the arm of a robot or the leg of a walking machine, choose it by its **torque**.
+
+**Step 1: How much torque do you need?** Multiply the weight by its horizontal distance from the servo's shaft:
+
+$$\text{torque (kg·cm)} = \text{weight (kg)} \times \text{distance (cm)}$$
+
+For example, holding a 100 g phone 8 cm away from the shaft takes 0.1 kg × 8 cm = 0.8 kg·cm. If the arm itself weighs 30 g and is 8 cm long, its weight acts at its middle and adds 0.03 kg × 4 cm = 0.12 kg·cm. An arm that sticks straight out is the hardest case. An arm that hangs straight down needs almost nothing.
+
+**Step 2: How much does the servo really give?** The *stall torque* on a datasheet is the most a servo can push before it stops moving. At that point it draws its highest current and heats up quickly, so don't plan to use all of it. A good rule of thumb is to use **no more than a third of the stall torque** for a load that the servo carries all the time, and no more than half for a short lift. Datasheets for small servos are also optimistic, and many servos are copies. Here is what people measured on theirs:
+
+| Servo | Weight | Gears | Stall torque, datasheet | Stall torque, tested | Stall current |
+|-------|--------|-------|-------------------------|----------------------|---------------|
+| SG90 | 9g | Plastic | 1.8 kg·cm (4.8V) | [0.8](https://www.fadstoobsessions.com/Learning-Electronics/Component-Testing/SG90-Servo-Motor.php) and [1.7](https://protosupplies.com/product/servo-motor-micro-sg90/) kg·cm (5V) | ~0.6A |
+| MG90S | 13g | Metal | 1.8 kg·cm (4.8V) | [0.5](https://habr.com/ru/articles/149038/) to [1.7](https://protosupplies.com/product/servo-motor-micro-mg90s/) kg·cm (5V) | ~0.7A |
+| MG995 | 55g | Metal | 11 kg·cm (6V) | [9.8](https://www.rockcrawler.de/thread/44471-der-servo-test-thread-ist-den-werksangaben-zu-trauen/) and [8.3 and 10.1](https://www.robot-maker.com/forum/topic/11846-un-banc-de-test-de-couple-moteurservo/page-6) kg·cm (6V) | ~2A |
+
+So the phone from Step 1 is too much for an SG90: it might manage for a moment, but not for long. You could move the phone closer to the shaft, add a counterweight or a spring, or use a larger servo with its own power supply.
+
+**Step 3: What else is different?**
+
+- **Gears.** Plastic gears are light and quiet, but their teeth can strip when the arm is hit or blocked. Metal gears survive more and cost a little more weight.
+- **Speed.** Datasheets give the time for 60° *without* a load. The more weight a servo moves, the slower it gets, until it stands still at its stall torque.
+- **Range.** Many larger servos are sold in 180° and 270° versions under the same name. With a 270° version, `write(90)` still goes to the middle, but every step in between is larger than the number you wrote.
+- **Accuracy.** A servo ignores small changes of the signal (its *deadband*, a few microseconds) and its gears have some play. For an SG90, expect to be within a degree or two.
+- **Feedback.** A servo is closed-loop on the *inside*, but for your Arduino it is open-loop: you send a position and never hear whether the servo got there. If your project has to know, look for a servo with an extra analog feedback wire or a *serial bus servo*, which reports its position, load, and temperature.
+
+{: .note }
+> **Test your own servo.** Clamp the servo to the edge of a table, screw a light 15 cm stick to its horn, and hang a small bottle from the stick. Power the servo from an external 5V supply, not from the Arduino. Let it swing the stick from a little below horizontal to a little above, and add water until it no longer gets past horizontal. Then switch it off right away, because a stalled servo gets hot. Weight in grams × distance in cm ÷ 1000 is its stall torque in kg·cm. Compare it with the datasheet!
 
 ## Servo PWM vs. `analogWrite()` PWM
 
@@ -519,6 +548,8 @@ In this lesson, you learned how to control servo motors for precise angular posi
 - [PCA9685 16-Channel Servo Driver](https://learn.adafruit.com/16-channel-pwm-servo-driver/), Adafruit — for projects needing many servos
 
 - [SG90 Datasheet](http://www.ee.ic.ac.uk/pcheung/teaching/DE1_EE/stores/sg90_datasheet.pdf)
+
+- [What servos really lift](https://abdumutalipabay0.github.io/itwalks/servos.html), itwalks: datasheet and tested torque for 69 hobby servos, with the source of each test
 
 ## Next Lesson
 
